@@ -11,7 +11,7 @@ _Last verified against code: 2026-07-27._
 
 This is a fully custom AI email assistant for Grant Carlson (grant@milestoneproperties.net) at Milestone Properties. It has three parts:
 
-1. **Morning Digest** — a Vercel Cron job at 7:30 AM Pacific, Monday to Friday, year-round (fires at 14:30 and 15:30 UTC and runs only in the 7 AM Pacific hour; at most one digest per day, `?force=1` to re-run; see "Cron Schedule" below) that reads the email that has arrived since the last digest, filters spam, drops work-order mail and threads Grant has already replied to, and posts the Action Required items to the Slack channel #inbox-digest, with a short reply under the post for mail that must always be shown (money, legal, government, insurance, and key people).
+1. **Morning Digest** — **Turned off 2026-12-22 at the owner's request.** The code is still here and can be run by hand; to turn it back on, add `{ "path": "/api/digest", "schedule": "30 14,15 * * 1-5" }` to `crons` in `vercel.json`. While it ran: a Vercel Cron job at 7:30 AM Pacific, Monday to Friday, year-round (fires at 14:30 and 15:30 UTC and runs only in the 7 AM Pacific hour; at most one digest per day, `?force=1` to re-run; see "Cron Schedule" below) that reads the email that has arrived since the last digest, filters spam, drops work-order mail and threads Grant has already replied to, and posts the Action Required items to the Slack channel #inbox-digest, with a short reply under the post for mail that must always be shown (money, legal, government, insurance, and key people).
 
 2. **Interactive Assistant** — Grant can message the bot directly in #inbox-digest at any time. The bot can read, search, summarize, and draft emails, then send them after Grant explicitly approves.
 
@@ -120,14 +120,14 @@ Admin consent must be granted after adding permissions. Delegated permissions wi
 
 ## Cron Schedule
 
-Defined in `vercel.json`, which is the source of truth — see that file directly rather than trusting a copy pasted here. As of this revision there are two jobs:
+Defined in `vercel.json`, which is the source of truth — see that file directly rather than trusting a copy pasted here. As of this revision there is one job (the digest is turned off):
 
 | Job | UTC schedule | Pacific time (PDT) | Pacific time (PST) |
 |---|---|---|---|
-| `/api/digest` | `30 14,15 * * 1-5` (Mon–Fri; runs only in the 7 AM Pacific hour) | 7:30 AM | 7:30 AM |
+| `/api/digest` | Off since 2026-12-22 (was `30 14,15 * * 1-5`) | — | — |
 | `/api/memory-maintenance` | `0 19 * * *` | 12:00 PM | 11:00 AM |
 
-The digest is scheduled at both UTC candidates because one of them is 7:30 AM Pacific in summer (14:30 UTC, PDT) and the other in winter (15:30 UTC, PST); `digestGate` runs only the one that lands in the 7 AM Pacific hour. (The two hours must be 14 and 15 — 15 and 16 would be 8:30 and 9:30 AM in summer and the gate would skip both.) The Weekday One Priority post was retired; its table `daily_priority_suggestions` is left in place.
+The digest is currently not scheduled. When it was, it ran at both UTC candidates because one of them is 7:30 AM Pacific in summer (14:30 UTC, PDT) and the other in winter (15:30 UTC, PST); `digestGate` runs only the one that lands in the 7 AM Pacific hour. (The two hours must be 14 and 15 — 15 and 16 would be 8:30 and 9:30 AM in summer and the gate would skip both.) The Weekday One Priority post was retired; its table `daily_priority_suggestions` is left in place.
 
 Vercel Cron runs on UTC with no daylight-saving adjustment, so each job's Pacific time shifts an hour twice a year. Cron requires a Vercel Pro plan. `vercel.json` also sets explicit `maxDuration` values per function under its `functions` block — check that file for current values, since digest and the backfill endpoints do enough sequential Claude/Graph work that they need more than Vercel's default timeout.
 
@@ -232,7 +232,7 @@ Claude is instructed to:
 
 ## File 2: `pages/api/digest.js`
 
-Runs at 7:30 AM Pacific, Monday to Friday, via Vercel Cron. Generates and posts the morning email digest.
+Not scheduled since 2026-12-22 (it ran at 7:30 AM Pacific, Monday to Friday, via Vercel Cron). Generates and posts the morning email digest.
 
 ### Flow
 

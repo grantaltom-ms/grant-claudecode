@@ -7,7 +7,7 @@ _Last verified against code: 2026-07-27._
 Inbox Assistant is a Next.js app deployed to Vercel that runs three things for Grant Carlson at Milestone Properties:
 
 1. **Interactive Slack bot** (`pages/api/inbox-assistant.js`) — post a message in `#inbox-digest` and Claude reads/searches/drafts/sends your Outlook mail through Microsoft Graph. Drafts require explicit approval before sending.
-2. **Morning digest cron** (`pages/api/digest.js`) — at 7:30 AM Pacific, Monday to Friday, reads everything that arrived since the last digest and posts the 🔴 Action Required items to `#inbox-digest`, with a short reply underneath for mail that must always be shown (money, legal, government, insurance, key people).
+2. **Morning digest** (`pages/api/digest.js`) — **Turned off 2026-12-22 at the owner's request.** The code is still here and can be run by hand; to turn it back on, add `{ "path": "/api/digest", "schedule": "30 14,15 * * 1-5" }` to `crons` in `vercel.json`. While it ran: at 7:30 AM Pacific, Monday to Friday, reads everything that arrived since the last digest and posts the 🔴 Action Required items to `#inbox-digest`, with a short reply underneath for mail that must always be shown (money, legal, government, insurance, key people).
 3. **Memory pipeline** (`pages/api/backfill-*.js`, `memory-maintenance.js`) — ingests email into Supabase so the assistant has long-term context (entities, projects, commitments, open loops).
 
 There's also a separate Comply-or-Vacate legal-notice bot (`pages/api/comply-vacate.js`) running in its own Slack channel with its own credentials — see `docs/inbox-memory-architecture.md` for that system.
@@ -99,7 +99,7 @@ Set in `vercel.json`. Vercel Cron runs on UTC, which is worth knowing because th
 
 | Job | UTC schedule | Pacific time (PDT, summer) | Pacific time (PST, winter) |
 |---|---|---|---|
-| `/api/digest` | `30 14,15 * * 1-5` (Mon–Fri; runs only in the 7 AM Pacific hour) | 7:30 AM | 7:30 AM |
+| `/api/digest` | Off since 2026-12-22 (was `30 14,15 * * 1-5`) | — | — |
 | `/api/memory-maintenance` | `0 19 * * *` | 12:00 PM | 11:00 AM |
 
 If you want the digest at a specific Pacific time year-round, you'll need to update the UTC expression twice a year, or accept the hour drift.
