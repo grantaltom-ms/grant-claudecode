@@ -12,9 +12,8 @@ const WINTER_1430 = new Date('2026-12-02T14:30:00Z');
 const WINTER_1530 = new Date('2026-12-02T15:30:00Z');
 
 describe('7:30 AM Pacific, Monday to Friday, year-round', () => {
-  it('the digest cron fires at both UTC candidates, weekdays only', () => {
-    const digest = vercel.crons.find((c) => c.path === '/api/digest');
-    expect(digest.schedule).toBe('30 14,15 * * 1-5');
+  it('the morning digest is not scheduled (turned off 2026-12-22 at the owner\'s request)', () => {
+    expect(vercel.crons.some((c) => c.path.startsWith('/api/digest'))).toBe(false);
   });
 
   it('exactly one of the two fires is in the 7 AM hour, in summer and in winter', () => {
@@ -25,7 +24,7 @@ describe('7:30 AM Pacific, Monday to Friday, year-round', () => {
   });
 
   it('the UTC hours 15 and 16 would never fire in the 7 AM hour during daylight saving', () => {
-    // Guards the cron hours above: 15:30 UTC is 8:30 AM PDT and 16:30 UTC is
+    // Guards the cron hours to use if the digest is ever scheduled again: 15:30 UTC is 8:30 AM PDT and 16:30 UTC is
     // 9:30 AM PDT, so a "30 15,16" schedule would be skipped by the hour gate
     // every day from March to November.
     const summer1530 = new Date('2026-07-15T15:30:00Z');
@@ -33,8 +32,8 @@ describe('7:30 AM Pacific, Monday to Friday, year-round', () => {
     expect([isPacificHour(summer1530, 7), isPacificHour(summer1630, 7)]).toEqual([false, false]);
   });
 
-  it('the Weekday One Priority post is gone', () => {
-    expect(vercel.crons.map((c) => c.path)).toEqual(['/api/digest', '/api/memory-maintenance']);
+  it('memory maintenance is the only scheduled job', () => {
+    expect(vercel.crons.map((c) => c.path)).toEqual(['/api/memory-maintenance']);
   });
 
   it('samePacificDay uses the Seattle calendar day, not UTC', () => {

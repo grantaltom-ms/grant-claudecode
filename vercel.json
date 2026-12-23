@@ -20,10 +20,6 @@
   },
   "crons": [
     {
-      "path": "/api/digest",
-      "schedule": "30 14,15 * * 1-5"
-    },
-    {
       "path": "/api/memory-maintenance",
       "schedule": "0 19 * * *"
     }
